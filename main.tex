@@ -1,0 +1,644 @@
+\documentclass[11pt]{article}
+\usepackage{cmap}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Cu}{C_u}
+
+\title{Non-permutation of the trivariate function $C_u$ in small odd dimensions}
+\author{Lijie Yang\\
+Shenzhen University, Shenzhen, China\\
+\texttt{ylj.kahn@gmail.com}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $u\in\F_{2^m}^*$ let
+$\Cu(X,Y,Z)=(X^3+uY^2Z,\;Y^3+uXZ^2,\;Z^3+uX^2Y)$ on $\F_{2^m}^3$.
+Beierle, Carlet, Leander and Perrin conjectured that $\Cu$ is neither a
+permutation nor APN for $m>3$.  The APN part is known, the permutation part
+is elementary for even $m$, and Bartoli, Pal, St\u{a}nic\u{a} and Toccotelli
+proved non-permutation for odd $m\ge 23$ and left the remaining odd
+degrees, with particular attention to parameters that are not seventh
+powers, as their Open Problem~7.3.  We settle that remaining range: for every odd
+$m\in\{5,7,9,11,13,15,17,19,21\}$ and every $u\ne0$, $\Cu$ is not a
+permutation.  When $3\nmid m$, and also when $u$ is a seventh power, this
+follows from an explicit analytic collision already implicit in the
+literature.  The remaining cases $m=9,15,21$ with $u$ not a seventh power
+are settled by a finite collision certificate: after reduction by the
+Frobenius action $u\mapsto u^2$ there are $59$, $2191$ and $99879$
+representatives respectively, $102129$ in total, and for each one the
+certificate records a direction $a$ and a point $x$ with
+$\Cu(x)=\Cu(x+a)$: the analytic rows use $a=(1,t,0)$, while every
+non-analytic row uses a direction of the single family $a=(1,t,t)$.  An independent verifier, sharing no code with the
+generator, checks all $102129$ rows by direct evaluation and recomputes the
+representative coverage from scratch.  Together with the previously known
+cases, the permutation part of the conjecture holds for all $m>3$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} finite fields; permutation polynomials; APN
+functions; trivariate functions; collision witnesses; computer-assisted proof
+
+\noindent\textbf{MSC 2020:} 12E20, 11T06, 94A60
+
+\section{Introduction}
+
+\subsection{Literature review}
+
+A function $F:\F_2^n\to\F_2^n$ is \emph{almost perfect nonlinear} (APN) if
+for every $a\ne0$ and every $b$ the equation $F(x+a)+F(x)=b$ has at most two
+solutions; equivalently, every derivative $D_aF(x)=F(x+a)+F(x)$ is
+$2$-to-$1$.  APN permutations are optimal S-box candidates against
+differential cryptanalysis.  In even dimension they are severely
+constrained: a quadratic APN function in even dimension is never a
+permutation \cite{Nyberg94}, and the only APN permutation known in any
+even dimension is the example in dimension $6$ of Browning, Dillon,
+McQuistan and Wolfe \cite{BDMW10}, which is cubic (though CCZ-equivalent
+to a quadratic APN function).  Whether APN permutations exist in even
+dimension $\ge8$ --- the ``big APN problem'' --- remains open.  Against this
+background, sporadic examples in odd dimension, and the question of whether
+they extend to families, attract considerable attention.
+
+Beierle and Leander
+found two sporadic examples in dimension $9$ \cite{BL22}, and Beierle,
+Carlet, Leander and Perrin \cite{BCLP22} gave them a single trivariate
+representation, up to EA-equivalence, as
+\begin{equation}\label{eq:Cu}
+\Cu(X,Y,Z)=\bigl(X^3+uY^2Z,\;Y^3+uXZ^2,\;Z^3+uX^2Y\bigr),
+\qquad \Cu:\F_{2^m}^3\to\F_{2^m}^3,
+\end{equation}
+with $m=3$ and $u\in\F_{2^3}\setminus\{0,1\}$, the two permutations
+corresponding to different choices of $u$.  The same formula makes sense for
+every $m$ and every $u\in\F_{2^m}^*$, and \cite{BCLP22} conjectured that the
+sporadic behaviour at $m=3$ does not persist:
+
+\begin{quote}
+\textbf{Conjecture} \cite[Conjecture~3]{BCLP22}.
+Let $m>3$ and $u\in\F_{2^m}^*$.  Then $\Cu$ is not a permutation, nor APN.
+\end{quote}
+
+The two halves of the conjecture have different histories.  For the APN
+half, Bartoli and Timpanella \cite{BT22} proved, using algebraic geometry
+over finite fields and a Lang--Weil type estimate, that $\Cu$ is not APN for
+$m\ge20$ (in the case $3\mid m$ with $u$ not a seventh power, the remaining
+cases being easier or checked in small dimensions); together with the small
+dimensional experiments reported in \cite{BCLP22} this settles the APN part.
+We do not reprove or claim any part of that.
+
+For the permutation half, even $m$ is elementary: $\Cu(X,0,0)=(X^3,0,0)$ and
+$X\mapsto X^3$ is $3$-to-$1$ on $\F_{2^m}$ when $m$ is even, since
+$\gcd(3,2^m-1)=3$.  For odd $m$, Bartoli, Pal, St\u{a}nic\u{a} and
+Toccotelli \cite{BPST26} proved that $\Cu$ is not a permutation for every
+odd $m\ge23$ and every $u\ne0$, by an elimination and component argument
+whose point-counting step requires $m\ge23$.  Their Open Problem~7.3
+\cite{BPST26} asks for the permutation behaviour of $\Cu$ in the remaining
+odd degrees, with particular attention to parameters $u$ that are not
+seventh powers, and whether the admissible point-count bound can be
+improved so as to lower the threshold $23$.  As they note immediately
+after the problem, the elementary seventh-power argument
+(Proposition~\ref{prop:analytic} below) already settles every case with
+$3\nmid m$, since then every $u\ne0$ is a seventh power; under the
+standing assumption $m>3$ the degrees not covered by that argument or by
+their theorem are therefore exactly $m\in\{9,15,21\}$, and within those
+degrees only the parameters that are not seventh powers remain.  It is
+that residue --- not the whole range of odd $m<23$, most of which
+Proposition~\ref{prop:analytic} disposes of --- that requires new work,
+and it is what the certificate in Section~\ref{sec:certificate} settles.
+
+The trivariate shape \eqref{eq:Cu} has also motivated infinite APN families
+with a different quadratic organisation \cite{LK24}; those families are not
+the subject of this note.  Our subject is exactly the range left open above,
+with the standing exception $m=3$, where $\Cu$ is a permutation for
+$u\notin\{0,1\}$ and which is therefore outside the conjecture.
+
+Table~\ref{tab:coverage} summarises the state of the permutation part
+before this note.  The pattern is typical of results proved by
+Lang--Weil type point counting: the geometric argument is uniform and
+conceptual, but its numerical hypothesis $q>2(r+1)\delta^2$ excludes
+finitely many small degrees, and those degrees are individually too large
+for naive exhaustion over $\F_{2^m}^3$ (at $m=21$ the domain has
+$2^{63}$ points) while being too small for the estimate.  Closing such a
+gap therefore calls for a method whose cost is governed not by the size of
+the domain but by the number of parameters up to symmetry, together with a
+verification procedure that a referee can re-run without trusting the
+search.  That is the role of the collision certificate in
+Section~\ref{sec:certificate}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+range & status before this note & source\\
+\midrule
+$m=3$, $u\notin\{0,1\}$ & permutation (exception) & \cite{BCLP22}\\
+$m$ even, $m>3$ & not a permutation & elementary\\
+$m$ odd, $m\ge23$ & not a permutation & \cite{BPST26}\\
+$m$ odd, $5\le m\le21$, $3\nmid m$ & not a permutation & analytic, Prop.~\ref{prop:analytic}\\
+$m\in\{9,15,21\}$, $u$ a seventh power & not a permutation & analytic, Prop.~\ref{prop:analytic}\\
+$m\in\{9,15,21\}$, $u$ not a seventh power & open (Open Problem~7.3) & this note\\
+\bottomrule
+\end{tabular}
+\caption{The permutation part of the conjecture, by range.  Only the last
+row required new work; the analytic rows are included for completeness and
+are not claimed as new.}
+\label{tab:coverage}
+\end{table}
+
+\subsection{Contribution}
+
+We prove the following.
+
+\begin{theorem}\label{thm:main}
+For every odd $m\in\{5,7,9,11,13,15,17,19,21\}$ and every
+$u\in\F_{2^m}^*$, the function $\Cu$ in \eqref{eq:Cu} is not a permutation
+of $\F_{2^m}^3$.
+\end{theorem}
+
+Combined with the even case and with \cite[Theorem~6.3]{BPST26} for odd
+$m\ge23$, Theorem~\ref{thm:main} completes the permutation part of the
+conjecture for all $m>3$ (Corollary~\ref{cor:complete}).
+
+The proof separates into a known analytic part and a new finite part, and we
+keep the separation explicit.  If $ut^7=1$ for some $t\ne0$ --- in particular
+whenever $u$ is a seventh power, and hence for every $u$ when $3\nmid m$ ---
+an explicit collision is available in closed form
+(Proposition~\ref{prop:analytic}); this mechanism is already implicit in
+\cite{BCLP22} and we claim no novelty for it.  It disposes of
+$m=5,7,11,13,17,19$ entirely.  What remains is $3\mid m$ with $u$ not a
+seventh power, i.e.\ $m\in\{9,15,21\}$ in the range of
+Theorem~\ref{thm:main}.  For these we give a finite certificate of
+collisions.  The permutation property of $\Cu$ depends only on the Frobenius
+orbit of $u$ under $u\mapsto u^2$ (Lemma~\ref{lem:frob}), leaving
+$59+2191+99879=102129$ representatives.  For every representative the
+certificate contains an explicit pair $(a,x)$, $a\ne0$, with
+$\Cu(x)=\Cu(x+a)$; in fact every non-analytic row uses a direction of the
+single family $a=(1,t,t)$.  The certificate is checked by an independent
+verifier that evaluates $\Cu$ directly on both points of every row and
+recomputes the set of representatives from scratch, so the verification does
+not trust the search procedure that produced the rows
+(Section~\ref{sec:certificate}).
+
+Two features of the argument deserve emphasis.  First, the finite part is
+not an unstructured exhaustion over $\F_{2^{21}}^3$, which would be
+infeasible, nor over all $2^{21}-1$ parameters: the Frobenius reduction and
+the analytic seventh-power mechanism reduce the work to $102129$ explicit
+collisions, each of which is a self-contained proof for its parameter.
+Second, the direction family $a=(1,t,t)$ was not chosen with theoretical
+foreknowledge that it would always work; it was the first family tried, and
+it succeeded for every representative.  The rank data reported in
+Section~\ref{sec:search} offer a heuristic explanation, and we flag the
+search for a uniform explanation as an open question rather than disguising
+the computation as theory.
+
+We do not claim anything about the APN property, about $m=3$, about $u=0$,
+or about the generalised trivariate families of \cite{BPST26,LK24}.  The
+finite part is a computation, and Section~\ref{sec:certificate} states
+precisely what is computed, what the verifier checks, and what a reader must
+trust in order to accept it.
+
+\section{Collisions and the derivative system}
+
+Throughout, $q=2^m$ and $u\in\F_q^*$.  A function $F:\F_q^3\to\F_q^3$ fails
+to be a permutation as soon as two distinct points have the same image.  We
+use this in the following form.
+
+\begin{definition}
+A \emph{collision witness} for $\Cu$ is a pair $(a,x)$ with
+$a\in\F_q^3\setminus\{0\}$, $x\in\F_q^3$ and $\Cu(x+a)=\Cu(x)$.
+\end{definition}
+
+Existence of a collision witness is equivalent to $\Cu$ not being a
+permutation.  Writing $a=(\alpha,\beta,\gamma)$ and $x=(X,Y,Z)$, the
+condition $\Cu(x+a)+\Cu(x)=0$ (addition and subtraction coincide in
+characteristic $2$) expands to the system
+\begin{equation}\label{eq:deriv}
+\begin{cases}
+\alpha X^2+\alpha^2X+\alpha^3
+   +u\bigl(\gamma Y^2+\beta^2Z+\beta^2\gamma\bigr)=0,\\[2pt]
+\beta Y^2+\beta^2Y+\beta^3
+   +u\bigl(\alpha Z^2+\gamma^2X+\gamma^2\alpha\bigr)=0,\\[2pt]
+\gamma Z^2+\gamma^2Z+\gamma^3
+   +u\bigl(\beta X^2+\alpha^2Y+\alpha^2\beta\bigr)=0.
+\end{cases}
+\end{equation}
+For instance, the first line is
+$(X+\alpha)^3+X^3+u\bigl((Y+\beta)^2(Z+\gamma)+Y^2Z\bigr)$ expanded in
+characteristic $2$, and the other lines are its cyclic permutations.
+Although \eqref{eq:deriv} looks quadratic, every term is $\F_2$-linear in
+$(X,Y,Z)$ except the constant terms, because squaring is $\F_2$-linear on
+$\F_q$.  Hence for fixed $a$ and $u$, \eqref{eq:deriv} is an affine
+$\F_2$-linear system in the $3m$ binary coordinates of $(X,Y,Z)$, and
+solvability is decidable exactly by Gaussian elimination.  This is the
+system solved during the search in Section~\ref{sec:certificate}; the
+verifier, by contrast, never solves it, and only evaluates $\Cu$ at the two
+recorded points.
+
+Two reductions organise the work.  The first is the analytic collision.
+
+\begin{proposition}\label{prop:analytic}
+Let $t\in\F_q^*$ satisfy $ut^7=1$.  Then with $a=(1,t,0)$ and
+$x=(0,t,1/(ut^2))$ one has $\Cu(x+a)=\Cu(x)$; in particular $\Cu$ is not a
+permutation.  Consequently $\Cu$ is not a permutation whenever $u$ is a
+seventh power in $\F_q^*$, and hence for every $u\in\F_q^*$ when $3\nmid m$.
+\end{proposition}
+
+\begin{proof}
+Direct substitution gives
+\[
+\Cu(x)=\Bigl(1,\;t^3,\;\frac1{u^3t^6}\Bigr),
+\qquad
+\Cu(x+a)=\Cu\Bigl(1,0,\frac1{ut^2}\Bigr)
+       =\Bigl(1,\;\frac1{ut^4},\;\frac1{u^3t^6}\Bigr),
+\]
+and $t^3=1/(ut^4)$ holds exactly when $ut^7=1$.  If $u=v^7$ then $t=1/v$
+satisfies $ut^7=1$.  If $3\nmid m$ then $\gcd(7,2^m-1)=1$, so every element
+of $\F_q^*$ is a seventh power.
+\end{proof}
+
+Proposition~\ref{prop:analytic} is the mechanism already noted in
+\cite{BCLP22} for seventh powers; we record it because it determines the
+division of labour.  For odd $m<23$ it settles $m=5,7,11,13,17,19$
+completely, and for $m=9,15,21$ it settles exactly those $u$ that are
+seventh powers.  Note that when $3\mid m$ we have $7\mid 2^m-1$, so seventh
+powers form a proper subgroup of $\F_q^*$ of index $7$, and most $u$ are not
+covered.
+
+The second reduction is Frobenius conjugation in the parameter.
+
+\begin{lemma}\label{lem:frob}
+Let $\Phi:\F_q^3\to\F_q^3$ be coordinatewise squaring.  Then
+$\Phi\circ\Cu=C_{u^2}\circ\Phi$.  Hence $C_{u^2}$ is a permutation if and
+only if $\Cu$ is, and it suffices to produce a collision witness for one
+representative of each orbit of $u\mapsto u^2$ on $\F_q^*$.
+\end{lemma}
+
+\begin{proof}
+$\Phi$ is a bijection, and
+$\Phi(\Cu(X,Y,Z))$ has first coordinate
+$(X^3+uY^2Z)^2=X^6+u^2Y^4Z^2$, which is the first coordinate of
+$C_{u^2}(X^2,Y^2,Z^2)$; the other coordinates are identical in form.
+Conjugation by a bijection preserves being a permutation, and a collision
+witness $(a,x)$ for $\Cu$ maps to the collision witness $(\Phi(a),\Phi(x))$
+for $C_{u^2}$.
+\end{proof}
+
+The numbers of Frobenius orbits on $\F_{2^m}^*$ for $m=9,15,21$ are $59$,
+$2191$ and $99879$ respectively.  These are the row counts of the
+certificate.
+
+\subsection{Structure of the derivative system}
+
+It is worth recording why a short search over directions can be expected to
+succeed, even though the proof below does not rely on this expectation.
+Fix $a\ne0$ and write $L_{a,u}$ for the $\F_2$-linear part of
+\eqref{eq:deriv}, a linear map $\F_q^3\to\F_q^3$, i.e.\ a $3m\times3m$
+binary matrix.  The system \eqref{eq:deriv} is solvable if and only if its
+constant term lies in the image of $L_{a,u}$.  Solutions come in pairs
+$x,x+a$, since $D_a\Cu(x+a)=D_a\Cu(x)$; in particular a solvable system
+never has exactly one solution.  In the certificate data the rank of
+$L_{a,u}$ at the successful direction is always $3m-1$ or $3m-2$
+(Section~\ref{sec:search}), so the image has codimension $1$ or $2$ and a
+random constant term would lie in it with probability $1/2$ or $1/4$
+respectively.  The constant term is of course not random, and no
+probabilistic claim is made; but this codimension picture is consistent
+with the observed fact that a handful of directions $(1,t,t)$ always
+suffices, and it suggests that a uniform theoretical argument for the
+family $a=(1,t,t)$ may exist.  We return to this in the final remark.
+
+The seventh-power dichotomy also has a clean group-theoretic form.  When
+$3\mid m$, the seventh powers form the unique subgroup of $\F_q^*$ of index
+$7$, and the quotient $\F_q^*/(\F_q^*)^7$ is cyclic of order $7$.  The
+certificate records the coset of each representative: at $m=21$ the seven
+cosets contain $14281,14196,14205,14127,14398,14432,14240$ representatives
+respectively, the first being the seventh powers handled analytically.
+Thus the analytic mechanism covers exactly one of seven roughly equal
+classes, and the finite certificate is genuinely needed for the other six;
+there is no sense in which the remaining cases are a small residue.
+
+Similarly, the Frobenius reduction of Lemma~\ref{lem:frob} is substantial:
+at $m=21$ there are $2^{21}-1=2097151$ nonzero parameters but only $99879$
+orbits, a reduction by a factor of about $21$, as expected since most
+orbits have full size $m$.  Without this reduction the certificate would
+have over two million rows at $m=21$ alone; with it, the whole table is
+about $5.8$ megabytes.
+
+\section{The finite certificate for $m=9,15,21$}
+\label{sec:certificate}
+
+It remains to handle $m\in\{9,15,21\}$, where Proposition~\ref{prop:analytic}
+covers only the seventh powers.  We describe the certificate, how it was
+generated, and how it is verified.  The guiding principle is that generation
+may be complicated but verification must be trivial: a sceptical reader
+should only have to evaluate \eqref{eq:Cu} and recompute a set of orbit
+representatives.
+
+\subsection{What the certificate contains}
+
+For each $m\in\{9,15,21\}$ the field $\F_{2^m}$ is represented in a
+polynomial basis modulo a fixed irreducible polynomial:
+$0\text{x}211$ for $m=9$, $0\text{x}8003$ for $m=15$ and $0\text{x}200005$
+for $m=21$, written in hexadecimal.  Field elements are recorded as the
+integers representing their coefficient vectors.  Irreducibility is certified
+inside the generator by checking that the element $2$ (the class of the
+indeterminate) has multiplicative order $2^m-1$, using the factorisations
+$2^9-1=7\cdot73$, $2^{15}-1=7\cdot31\cdot151$ and
+$2^{21}-1=7^2\cdot127\cdot337$; an element of order $2^m-1$ can only exist
+if the quotient ring is the field $\F_{2^m}$.
+
+The certificate is a table with one row per Frobenius representative $u$,
+$102129$ rows in total.  Each row records $m$, the representative $u$,
+whether the witness is analytic (Proposition~\ref{prop:analytic}) or from
+the direction family below, and the witness $(a,x)$ itself.  Table~\ref{tab:counts}
+summarises the rows.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$m$ & representatives & analytic rows & direction rows & failures & max.\ $t$\\
+\midrule
+$9$  & $59$    & $9$     & $50$    & $0$ & $13$\\
+$15$ & $2191$  & $317$   & $1874$  & $0$ & $15$\\
+$21$ & $99879$ & $14281$ & $85598$ & $0$ & $38$\\
+\midrule
+total & $102129$ & $14607$ & $87522$ & $0$ & \\
+\bottomrule
+\end{tabular}
+\caption{Certificate rows by dimension.  ``Analytic'' rows are the seventh
+powers, witnessed by Proposition~\ref{prop:analytic}; ``direction'' rows use
+$a=(1,t,t)$ as in Section~\ref{sec:search}.  There are no failures: every
+representative received a witness.}
+\label{tab:counts}
+\end{table}
+
+\subsection{How the witnesses were found}
+\label{sec:search}
+
+For a representative $u$ that is not a seventh power, directions
+$a=(1,t,t)$ were tried in turn, with $t=1,2,3,\dots$ running over small
+elements of $\F_{2^m}$ in polynomial-basis integer order ($t=1$ never
+succeeded).  For each direction the affine
+system \eqref{eq:deriv} was solved exactly by $\F_2$-Gaussian elimination;
+the first direction for which the system is solvable supplies a solution
+$x$, and the pair $(a,x)$ was checked by direct evaluation of $\Cu$ at $x$
+and $x+a$ before being written to the table.  No other direction family was
+needed: every one of the $87522$ non-analytic representatives was settled
+inside the single family $(1,t,t)$, with $t$ at most $13$, $15$ and $38$ for
+$m=9,15,21$ respectively, and with mean successful $t$ below $3.7$ in each
+dimension.  Only one representative, at $m=21$, required $t=38$; the next
+largest value is $23$.
+
+The observed ranks of the linear part of \eqref{eq:deriv} are $3m-2$ and
+$3m-1$ (for $m=21$: rank $61$ in $28547$ direction rows and rank $62$ in
+$57051$ rows), so the affine system is typically either empty or has a small
+solution set, and trying a few directions is expected to succeed quickly.
+This explains the behaviour of the search but is not used in the proof: the
+proof content of each row is the pair $(a,x)$ itself.
+
+The generator uses logarithm-table arithmetic in $\F_{2^m}$.  As a control,
+the same computation at $m=15$ was reproduced by an independent earlier
+implementation with identical representative counts, identical
+analytic/direction split and identical $t$ and rank histograms; the
+derivative solver was also checked against brute-force enumeration over all
+$x$ in $200$ random instances at $m=5$, with complete agreement.  Regenerating
+the table reproduces it byte for byte.
+
+\subsection{Independent verification}
+
+The verifier is a separate program sharing no code with the generator.  It
+implements $\F_{2^m}$ arithmetic by carry-less polynomial multiplication
+modulo the same irreducible polynomials, and it checks three things:
+
+\begin{enumerate}
+\item \textbf{Row validity.}  For every one of the $102129$ rows, $a\ne0$,
+$u\ne0$, and direct evaluation gives $\Cu(x)=\Cu(x+a)$.  Analytic rows are
+additionally checked to satisfy the hypothesis of
+Proposition~\ref{prop:analytic}.
+\item \textbf{Coverage.}  The set of Frobenius orbit representatives of
+$\F_{2^m}^*$ under $u\mapsto u^2$ is recomputed from scratch for each $m$,
+and the rows for that $m$ are checked to be exactly this set: no missing
+representative, no duplicate, no non-representative row.
+\item \textbf{Self-test.}  A built-in test confirms that the verifier accepts
+a genuine analytic witness and rejects five corrupted variants: $a=0$, a
+tampered $x$, a wrong $u$, $u=0$, and a falsely labelled analytic row.
+\end{enumerate}
+
+All checks pass: $102129$ of $102129$ rows are valid witnesses and coverage
+is exact in each dimension.  By Lemma~\ref{lem:frob}, every
+$u\in\F_{2^m}^*$ for $m=9,15,21$ therefore admits a collision witness, so
+$\Cu$ is not a permutation for these $m$ and all $u\ne0$.
+
+For completeness, Table~\ref{tab:thist} gives the distribution of the
+successful direction parameter $t$ at $m=21$, the largest case.  The
+distribution decays roughly geometrically, as the codimension picture of
+the previous section would predict: about $38\%$ of direction rows succeed
+already at $t=2$ and about $85\%$ by $t=5$.  The single row at $t=38$ is an
+outlier; no row required $t$ between $24$ and $37$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrrrr}
+\toprule
+$t$ & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+rows & 32174 & 20133 & 12565 & 7737 & 4886 & 3038 & 1928\\
+\midrule
+$t$ & 9 & 10 & 11 & 12 & 13 & 14 & $\ge15$\\
+rows & 1170 & 723 & 484 & 297 & 161 & 106 & 196\\
+\bottomrule
+\end{tabular}
+\caption{Successful direction parameter $t$ for the $85598$ direction rows
+at $m=21$.}
+\label{tab:thist}
+\end{table}
+
+\subsection{Reproducibility}
+
+{\emergencystretch=3em The supplementary material, supplied as a single archive
+({\footnotesize\nolinkurl{Cu_collision_certificate_supplementary.zip}}) containing a
+README file, consists of three items: the generator program, the witness
+table (\nolinkurl{witnesses.csv}, $5813343$ bytes, SHA-256
+\texttt{71f31a85}\dots\texttt{f3ca07}), and the independent verifier, together
+with the generator's summary file.  Both programs are plain
+Python~3 using only the standard library, with all parameters fixed in the
+source.  The verifier additionally has a self-test mode (item~3 above) and
+an analytic-check mode which verifies Proposition~\ref{prop:analytic}
+directly on all Frobenius representatives for $m=5,7,11,13,17,19$
+($7$, $19$, $187$, $631$, $7711$ and $27595$ representatives respectively),
+confirming the analytic division of labour computationally as well as
+theoretically.  Negative controls were also run at the file level:
+flipping a single coordinate in one row of the table, and deleting the
+last row, are both detected by the verifier with the offending row or the
+missing representative identified.  Verification of the full table takes
+well under a minute on a desktop machine; regeneration takes a few minutes.
+}
+
+The trust boundary is correspondingly small.  A reader need not trust the
+search, the Gaussian elimination, the logarithm tables, or the rank
+statistics.  What must be trusted, or re-run, is only: the field arithmetic
+in the verifier (carry-less multiplication modulo three explicit
+polynomials), the evaluation of \eqref{eq:Cu}, and the recomputation of
+Frobenius representatives.  The generator, the verifier and the witness
+table are supplied as supplementary material so that all of this can be
+re-run directly.
+
+\section{Completion of the permutation part}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $m$ be odd, $5\le m\le21$, and $u\in\F_{2^m}^*$.  If $3\nmid m$, or if
+$u$ is a seventh power, Proposition~\ref{prop:analytic} gives a collision
+witness.  The remaining cases are $m\in\{9,15,21\}$ with $u$ not a seventh
+power, and for these Section~\ref{sec:certificate} provides a verified
+collision witness for a Frobenius representative of $u$, hence for $u$
+itself by Lemma~\ref{lem:frob}.  In all cases $\Cu$ has a collision witness
+and is not a permutation.
+\end{proof}
+
+\begin{corollary}\label{cor:complete}
+For every $m>3$ and every $u\in\F_{2^m}^*$, $\Cu$ is not a permutation of
+$\F_{2^m}^3$.  That is, the permutation part of the conjecture of
+\cite{BCLP22} holds in full.
+\end{corollary}
+
+\begin{proof}
+Even $m$ is elementary, as recalled in the introduction; odd $m\ge23$ is
+\cite[Theorem~6.3]{BPST26}; odd $5\le m\le21$ is Theorem~\ref{thm:main}.
+These exhaust $m>3$.
+\end{proof}
+
+\begin{remark}
+The case $m=3$ is a genuine exception, not an artefact of the method:
+$\Cu$ is a permutation for $u\in\F_{2^3}\setminus\{0,1\}$ \cite{BCLP22}, and
+Open Problem~7.3 of \cite{BPST26} is answered here: the residue it left
+--- $m\in\{9,15,21\}$ with $u$ not a seventh power --- is settled by the
+certificate, and with Proposition~\ref{prop:analytic} this determines the
+permutation behaviour in every remaining odd degree.  Whether the direction family $a=(1,t,t)$ admits a theoretical
+explanation --- for instance, a rank or component argument showing that
+\eqref{eq:deriv} with $a=(1,t,t)$ is solvable for some small $t$ whenever
+$3\mid m$ and $u$ is not a seventh power --- is an interesting question that
+the present finite certificate does not address.  Such an argument would
+replace the computation for $m=9,15,21$ by a uniform proof, but it is not
+needed for the conclusion.
+\end{remark}
+
+\begin{remark}
+It is natural to ask how far the method extends.  The same
+representative-plus-collision scheme would in principle decide the
+permutation property of any explicitly given family $F_u$ over
+$\F_{2^m}^3$ for finitely many small $m$, provided a Frobenius-type
+reduction keeps the number of representatives manageable and collisions
+exist in a short list of direction families.  The cost driver is the number
+of representatives, which grows like $2^m/m$; at $m=21$ this is about
+$10^5$ and the whole verification is routine, while at $m=27$ it would be
+about $5\times10^6$ and still feasible with the same code.  In the present
+problem such an extension is unnecessary, since theory already covers
+$m\ge23$, but the certificate format --- explicit witnesses, exact coverage
+recomputation, and a verifier sharing no code with the generator --- is
+designed to be reusable for similar small-case completions.
+\end{remark}
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+
+During the preparation of this work the author used AI-assisted tools in
+order to improve the readability and language of the manuscript.  After using
+these tools, the author reviewed and edited the content as needed and takes
+full responsibility for the content of the published article.
+
+\appendix
+\section{The generation and verification procedures}
+
+For the reader who wishes to reimplement rather than merely re-run, we
+record the two procedures in outline.
+
+\paragraph{Generation.}  For each $m\in\{9,15,21\}$: (i) fix the irreducible
+polynomial of Section~\ref{sec:certificate} and verify that $2$ has order
+$2^m-1$; (ii) enumerate the Frobenius orbits on $\F_{2^m}^*$ and take the
+least integer representative of each; (iii) if the representative is a
+seventh power, record the analytic witness of
+Proposition~\ref{prop:analytic}; (iv) otherwise, for $t=1,2,3,\dots$ in
+polynomial-basis integer order (in the event $t=1$ never succeeded, so
+every successful direction row has $t\ge2$), solve the affine system \eqref{eq:deriv}
+with $a=(1,t,t)$ by $\F_2$-Gaussian elimination, stopping at the first
+solvable $t$; (v) check the resulting pair $(a,x)$ by direct evaluation
+before writing the row.  Step~(iv) never needed $t>38$, and the fallback
+direction families implemented in the generator were never used.
+
+\paragraph{Verification.}  For each row: (i) check $u\ne0$ and $a\ne0$;
+(ii) evaluate $\Cu(x)$ and $\Cu(x+a)$ using carry-less polynomial
+multiplication modulo the fixed irreducible polynomial, and check equality;
+(iii) for analytic rows, check $ut^7=1$ for the recorded $t$.  Then, for
+each $m$, recompute the Frobenius representatives independently and check
+that the rows for that $m$ are exactly that set.  No step solves a linear
+system, uses logarithm tables, or shares code with generation.
+
+\paragraph{A worked row.}  The first non-analytic row of the table is at
+$m=9$: representative $u=2$, direction $a=(1,6,6)$, point $x=(159,1,217)$,
+in polynomial-basis integer notation modulo $0\text{x}211$.  A reader with
+any finite-field implementation can confirm in one line that
+$C_2(159,1,217)=C_2(158,7,223)=(472,351,410)$ in $\F_{2^9}^3$, where the
+second point is $x+a$ with coordinatewise addition in $\F_{2^9}$ (which for
+the polynomial basis is bitwise xor of the integer representatives:
+$159\oplus1=158$, $1\oplus6=7$, $217\oplus6=223$).  Every other row is checked in exactly the
+same way; the table is long, but no row is complicated.
+
+\begin{thebibliography}{9}
+
+\bibitem{Nyberg94}
+K.~Nyberg,
+Differentially uniform mappings for cryptography,
+in \emph{Advances in Cryptology --- EUROCRYPT '93},
+Lecture Notes in Computer Science \textbf{765}, Springer, Berlin, 1994,
+55--64.  doi:10.1007/3-540-48285-7\_6.
+
+\bibitem{BDMW10}
+K.~A. Browning, J.~F. Dillon, M.~T. McQuistan and A.~J. Wolfe,
+An APN permutation in dimension six,
+in \emph{Finite Fields: Theory and Applications},
+Contemporary Mathematics \textbf{518}, American Mathematical Society,
+Providence, RI, 2010, 33--42.  doi:10.1090/conm/518/10194.
+
+\bibitem{BL22}
+C.~Beierle and G.~Leander,
+New instances of quadratic APN functions,
+\emph{IEEE Transactions on Information Theory} \textbf{68} (2022), 670--678.
+
+\bibitem{BCLP22}
+C.~Beierle, C.~Carlet, G.~Leander and L.~Perrin,
+A further study of quadratic APN permutations in dimension nine,
+\emph{Finite Fields and Their Applications} \textbf{81} (2022), 102049.
+doi:10.1016/j.ffa.2022.102049; arXiv:2104.08008.
+
+\bibitem{BT22}
+D.~Bartoli and M.~Timpanella,
+On a conjecture on APN permutations,
+\emph{Cryptography and Communications} \textbf{14} (2022), 925--931.
+doi:10.1007/s12095-022-00558-7.
+
+\bibitem{LK24}
+K.~Li and N.~Kaleyski,
+Two new infinite families of APN functions in trivariate form,
+\emph{IEEE Transactions on Information Theory} \textbf{70} (2024),
+1436--1452.
+
+\bibitem{BPST26}
+D.~Bartoli, M.~Pal, P.~St\u{a}nic\u{a} and T.~Toccotelli,
+Non-permutation phenomena in trivariate families over $\F_{2^m}$ and
+resolution of a conjecture,
+\emph{Advances in Mathematics of Communications} (2026).
+doi:10.3934/amc.2026.101097; arXiv:2410.23097.
+
+\end{thebibliography}
+
+\end{document}
